@@ -25,7 +25,13 @@ def fold_bangla_digits(value: str) -> str:
 
 
 def contains_bangla(value: str) -> bool:
-    return any("\u0980" <= char <= "\u09ff" for char in value)
+    # Detect Bangla by actual letters only. Exclude Bangla digits (\u09e6-\u09ef, U+09E6-09EF) and
+    # symbols such as the taka sign (\u09f3, U+09F3), so an otherwise-English complaint that
+    # merely uses \u09f3 or Bangla numerals does not receive a Bangla reply.
+    for char in value:
+        if "\u0985" <= char <= "\u09b9" or "\u09dc" <= char <= "\u09df" or char == "\u09ce":
+            return True
+    return False
 
 
 def detect_reply_language(language_hint: object, complaint: str) -> str:

@@ -114,5 +114,5 @@ If unsafe text is ever detected, the customer reply is replaced with a generic o
 
 - Keyword coverage is intentionally conservative and deterministic.
 - Time reasoning is only a secondary signal; amount, phone, transaction ID, and structural duplicates dominate.
-- Bangla and Banglish coverage handles the public samples and common support phrases, but unusual spelling variants may fall back to clarification.
+- Bangla and Banglish coverage handles the public samples, Bangla digits, comma-grouped amounts, and common support phrases, but unusual spelling variants may fall back to clarification.
 - The default deployment should keep `ENABLE_LLM=false` for maximum reliability.

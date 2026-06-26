@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from app.schemas import CaseType
@@ -67,7 +67,8 @@ def _parse_timestamp(value: object) -> datetime | None:
     if not text:
         return None
     try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
     except ValueError:
         return None
 
@@ -197,6 +198,10 @@ def _is_wrong_transfer_amount_ambiguous(case_type: CaseType, scores: list[ScoreD
 
 
 def match_transaction(case_type: CaseType, normalized, transactions: list[Txn], duplicate: DuplicateCandidate | None) -> MatchResult:
+    # Phishing/social-engineering is a safety report, not a transaction dispute: never bind it
+    # to a transaction id even when an unrelated history entry happens to match.
+    if case_type == CaseType.PHISHING_OR_SOCIAL_ENGINEERING:
+        return MatchResult(selected=None)
     if not transactions:
         return MatchResult(selected=None)
 

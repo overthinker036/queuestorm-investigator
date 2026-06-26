@@ -106,3 +106,37 @@ def test_ambiguous_same_amount_history_returns_null_match():
     payload = response.json()
     assert payload["relevant_transaction_id"] is None
     assert payload["evidence_verdict"] == "insufficient_data"
+
+
+def test_mixed_naive_and_aware_timestamps_do_not_500_in_duplicate_detection():
+    response = client.post(
+        "/analyze-ticket",
+        json={
+            "ticket_id": "TKT-MIXED-TZ",
+            "complaint": "I paid 850 taka but it deducted twice.",
+            "transaction_history": [
+                {
+                    "transaction_id": "TXN-MIXED-TZ-1",
+                    "timestamp": "2026-04-14T08:15:30Z",
+                    "type": "payment",
+                    "amount": 850,
+                    "counterparty": "BILLER-DESCO",
+                    "status": "completed",
+                },
+                {
+                    "transaction_id": "TXN-MIXED-TZ-2",
+                    "timestamp": "2026-04-14T08:15:42",
+                    "type": "payment",
+                    "amount": 850,
+                    "counterparty": "BILLER-DESCO",
+                    "status": "completed",
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["relevant_transaction_id"] == "TXN-MIXED-TZ-2"
+    assert payload["case_type"] == "duplicate_payment"
+    assert payload["evidence_verdict"] == "consistent"
